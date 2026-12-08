@@ -1,0 +1,18 @@
+openapi: 3.0.3
+info:
+  title: Next model options
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    NextOptions:
+      type: object
+      properties:
+        unformattedNumber:
+          type: number
+        formattedFloat:
+          type: number
+          format: float
+        timestamp:
+          type: string
+          format: date-time

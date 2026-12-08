@@ -105,6 +105,19 @@ class MavenPluginIntegrationTest {
                 .doesNotContain("AdditionalPropertiesSerializer", "MutableMap<String, JsonElement>");
         assertThat(Files.readString(find(generatedKotlinx, "AdditionalPropertiesSerializer.kt")))
                 .contains("class AdditionalPropertiesSerializer<T : Any>");
+        Path generatedNextModels = project.resolve("target/generated-next-models");
+        assertThat(Files.readString(find(generatedNextModels, "NextOptions.kt")))
+                .contains(
+                        "import kotlin.time.Instant",
+                        "val unformattedNumber: Float?",
+                        "val formattedFloat: Double?",
+                        "val timestamp: Instant?");
+        Path generatedSpringClient = project.resolve("target/generated-spring-client");
+        assertThat(Files.readString(find(generatedSpringClient, "ItemsClient.kt")))
+                .contains(
+                        "import org.springframework.web.util.UriBuilderFactory",
+                        "public fun getItem(",
+                        "uriBuilderFactory: UriBuilderFactory");
         assertThat(Files.readString(generatedSources.resolve("dependencies")))
                 .contains(
                         "<artifactId>jackson-databind</artifactId>",

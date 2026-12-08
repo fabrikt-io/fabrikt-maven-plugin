@@ -137,6 +137,49 @@
                             </arguments>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>generate-next-model-options</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputFile>src/main/openapi/next-model-options.yaml</inputFile>
+                            <outputDirectory>${project.build.directory}/generated-next-models</outputDirectory>
+                            <arguments>
+                                <basePackage>com.example.nextmodels</basePackage>
+                                <targets>
+                                    <value>http_models</value>
+                                </targets>
+                                <serializationLibrary>KOTLINX_SERIALIZATION</serializationLibrary>
+                                <customTypeMapping>
+                                    <value>number:=kotlin.Float</value>
+                                    <value>number:float=kotlin.Double</value>
+                                </customTypeMapping>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-spring-uri-builder-client</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputFile>src/main/openapi/spring-uri-builder-client.yaml</inputFile>
+                            <outputDirectory>${project.build.directory}/generated-spring-client</outputDirectory>
+                            <arguments>
+                                <basePackage>com.example.springclient</basePackage>
+                                <targets>
+                                    <value>client</value>
+                                </targets>
+                                <httpClientTarget>SPRING_HTTP_INTERFACE</httpClientTarget>
+                                <httpClientOpts>
+                                    <value>SPRING_URI_BUILDER_FACTORY</value>
+                                </httpClientOpts>
+                            </arguments>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
         </plugins>
