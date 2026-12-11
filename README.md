@@ -15,7 +15,7 @@ Configure one execution for each OpenAPI specification or JSON Schema document:
 
 ```xml
 <properties>
-    <fabrikt.version>29.3.0</fabrikt.version>
+    <fabrikt.version>30.0.0</fabrikt.version>
 </properties>
 
 <build>

@@ -173,6 +173,27 @@ class CliArgumentMapperTest {
                 .containsSubsequence("--http-controller-opts", "RESPONSE_MEDIA_TYPE_VERSIONS");
     }
 
+    @Test
+    void mapsArgumentsIntroducedAfterFabrikt29_3() throws Exception {
+        DefaultPlexusConfiguration arguments = arguments("com.example.customer");
+        arguments.addChild(values("httpClientOpts", "SPRING_URI_BUILDER_FACTORY"));
+        arguments.addChild(value("instantLibrary", "KOTLIN_TIME_INSTANT"));
+        arguments.addChild(values(
+                "customTypeMapping", "number:=kotlin.Float", "number:float=kotlin.Double"));
+
+        List<String> result = mapper.map(
+                projectDirectory, "customer.yaml", null, projectDirectory.resolve("generated"), arguments);
+
+        assertThat(result)
+                .containsSubsequence("--http-client-opts", "SPRING_URI_BUILDER_FACTORY")
+                .containsSubsequence("--instant-library", "KOTLIN_TIME_INSTANT")
+                .containsSubsequence(
+                        "--custom-type-mapping",
+                        "number:=kotlin.Float",
+                        "--custom-type-mapping",
+                        "number:float=kotlin.Double");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"ONLY_WHEN_REQUESTED", "UNLESS_EXPLICITLY_DISABLED"})
     void mapsAdditionalPropertiesMode(String mode) throws Exception {
