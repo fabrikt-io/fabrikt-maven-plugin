@@ -1,0 +1,45 @@
+openapi: 3.0.3
+info:
+  title: Release 30.1 options
+  version: 1.0.0
+paths:
+  /pets/{id}:
+    get:
+      operationId: getPet
+      tags: [Pet]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/MerchantId'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+  /owners:
+    get:
+      operationId: getOwners
+      tags: [Owner]
+      responses:
+        '204':
+          description: Success
+components:
+  schemas:
+    MerchantId:
+      type: string
+      pattern: '^[A-Z0-9]+$'
+    Item:
+      type: object
+      properties:
+        merchantId:
+          $ref: '#/components/schemas/MerchantId'
+        correlationId:
+          type: string
+          format: uuid
+        openingTime:
+          type: string
+          format: time
