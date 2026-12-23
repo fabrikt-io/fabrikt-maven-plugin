@@ -125,6 +125,47 @@ class MavenPluginIntegrationTest {
     }
 
     @Test
+    void supportsFabrikt30_1Options() throws Exception {
+        Path project = copyProject("fabrikt-30-1-options");
+
+        MavenResult result = runMaven(project, "clean", "generate-sources");
+
+        assertThat(result.exitCode()).as(result.output()).isZero();
+
+        Path clientModels = project.resolve("target/generated-client-models");
+        assertThat(Files.readString(find(clientModels, "PlatformClient.kt")))
+                .contains(
+                        "public class PlatformClient(",
+                        "public val pet: PetClient",
+                        "public val owner: OwnerClient");
+        assertThat(Files.readString(find(clientModels, "Item.kt")))
+                .contains(
+                        "import com.example.types.MerchantId",
+                        "import java.time.OffsetTime",
+                        "import kotlin.uuid.Uuid",
+                        "val merchantId: MerchantId?",
+                        "val correlationId: Uuid?",
+                        "val openingTime: OffsetTime?");
+
+        Path ktorControllers = project.resolve("target/generated-ktor-controllers");
+        assertThat(Files.readString(findContaining(ktorControllers, "public data class OperationMetadata(")))
+                .contains(
+                        "public data class OperationMetadata(",
+                        "public val ApplicationCall.operationMetadata:");
+        assertThat(Files.readString(findContaining(ktorControllers, "wrapRoute: Route.")))
+                .contains(
+                        "wrapRoute: Route.(OperationMetadata, Route.() -> Unit) -> Unit",
+                        "attributes.put(OperationMetadataKey");
+
+        Path webfluxControllers = project.resolve("target/generated-webflux-controllers");
+        assertThat(Files.readString(findContaining(webfluxControllers, "FilePart")))
+                .contains(
+                        "import org.springframework.http.codec.multipart.FilePart",
+                        "@RequestPart(value = \"file\", required = true)",
+                        "`file`: FilePart");
+    }
+
+    @Test
     void supportsExplicitExecutionAndLeavesCleanupToMavenClean() throws Exception {
         Path project = copyProject("manual-execution");
 
@@ -204,6 +245,17 @@ class MavenPluginIntegrationTest {
                     .findFirst()
                     .orElseThrow(() -> new AssertionError(fileName + " was not found below " + root));
         }
+    }
+
+    private Path findContaining(Path root, String fragment) throws IOException {
+        try (var paths = Files.walk(root)) {
+            for (Path path : paths.filter(Files::isRegularFile).toList()) {
+                if (Files.readString(path).contains(fragment)) {
+                    return path;
+                }
+            }
+        }
+        throw new AssertionError("No file containing '" + fragment + "' was found below " + root);
     }
 
     private record MavenResult(int exitCode, String output) {}

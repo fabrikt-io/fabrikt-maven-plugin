@@ -194,6 +194,62 @@ class CliArgumentMapperTest {
                         "number:float=kotlin.Double");
     }
 
+    @Test
+    void mapsFabrikt30_1Arguments() throws Exception {
+        DefaultPlexusConfiguration arguments = arguments("com.example.customer");
+        arguments.addChild(values("httpClientOpts", "AGGREGATE_CLIENT"));
+        arguments.addChild(value("aggregateClientName", "PlatformClient"));
+        arguments.addChild(values(
+                "httpControllerOpts",
+                "WEBFLUX_FILE_PARTS",
+                "KTOR_OPERATION_METADATA_ON",
+                "KTOR_OPERATION_METADATA_OFF",
+                "KTOR_WRAP_ROUTE_ON",
+                "KTOR_WRAP_ROUTE_OFF"));
+        arguments.addChild(values(
+                "typeOverrides",
+                "UUID_AS_KOTLIN_UUID",
+                "TIME_AS_STRING",
+                "TIME_AS_OFFSETTIME",
+                "TIME_AS_LOCALTIME"));
+        arguments.addChild(values(
+                "schemaTypeMapping",
+                "MerchantId=com.example.types.MerchantId",
+                "Money=com.example.types.Money;kotlinx=com.example.types.MoneySerializer"));
+
+        List<String> result = mapper.map(
+                projectDirectory, "customer.yaml", null, projectDirectory.resolve("generated"), arguments);
+
+        assertThat(result)
+                .containsSubsequence("--http-client-opts", "AGGREGATE_CLIENT")
+                .containsSubsequence("--aggregate-client-name", "PlatformClient")
+                .containsSubsequence(
+                        "--http-controller-opts",
+                        "WEBFLUX_FILE_PARTS",
+                        "--http-controller-opts",
+                        "KTOR_OPERATION_METADATA_ON",
+                        "--http-controller-opts",
+                        "KTOR_OPERATION_METADATA_OFF",
+                        "--http-controller-opts",
+                        "KTOR_WRAP_ROUTE_ON",
+                        "--http-controller-opts",
+                        "KTOR_WRAP_ROUTE_OFF")
+                .containsSubsequence(
+                        "--type-overrides",
+                        "UUID_AS_KOTLIN_UUID",
+                        "--type-overrides",
+                        "TIME_AS_STRING",
+                        "--type-overrides",
+                        "TIME_AS_OFFSETTIME",
+                        "--type-overrides",
+                        "TIME_AS_LOCALTIME")
+                .containsSubsequence(
+                        "--schema-type-mapping",
+                        "MerchantId=com.example.types.MerchantId",
+                        "--schema-type-mapping",
+                        "Money=com.example.types.Money;kotlinx=com.example.types.MoneySerializer");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"ONLY_WHEN_REQUESTED", "UNLESS_EXPLICITLY_DISABLED"})
     void mapsAdditionalPropertiesMode(String mode) throws Exception {

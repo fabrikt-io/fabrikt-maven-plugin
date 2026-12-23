@@ -1,0 +1,20 @@
+openapi: 3.0.3
+info:
+  title: Ktor metadata
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      tags: [Pets]
+      security:
+        - bearerAuth: [read:pets]
+      x-rate-limit: 100
+      responses:
+        '204':
+          description: Success
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
